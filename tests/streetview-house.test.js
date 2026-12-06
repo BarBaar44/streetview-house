@@ -328,6 +328,33 @@ test("away tiles: the chosen activity with their face, turned round when coming 
   assert(!tileEls(plain)[0].classList.contains("act"), "without away: the plain Unknown tile");
 });
 
+test("away per zone, and swimming with a fish", () => {
+  const people = [
+    { entity: "person.alex", away: { Pool: "swimming", Work: "race_bike", default: "running" } },
+    { entity: "person.sam", away: { away: "shopping" } },
+    { entity: "person.robin", away: "swimming" },
+  ];
+  const kind = (c, i) => { const t = tileEls(c)[i]; return t.classList.contains("act") ? t.querySelector(".act-pic > g").getAttribute("class") : null; };
+  const at = (a, b, r) => render(states({ "person.alex": st(a), "person.sam": st(b), "person.robin": st(r) }), { people });
+  let c = at("pool", "not_home", "Work");
+  assert.strictEqual(kind(c, 0), "a-swim", "the zone picks the activity, case does not matter");
+  assert.strictEqual(kind(c, 1), "a-shop", "plain away matches 'away'");
+  assert.strictEqual(kind(c, 2), "a-swim", "one activity for every zone");
+  c = at("Work", "Work", "unknown");
+  assert.strictEqual(kind(c, 0), "a-bike");
+  assert.strictEqual(kind(c, 1), null, "no match and no default: the plain away tile");
+  assert(tileEls(c)[1].querySelector(".pin"));
+  assert.strictEqual(kind(c, 2), "a-swim", "unknown with one activity: that activity");
+  c = at("School", "home", "home");
+  assert.strictEqual(kind(c, 0), "a-run", "anywhere else: the default");
+  c = at("unknown", "home", "home");
+  assert.strictEqual(kind(c, 0), "a-run", "unknown: the default");
+  // the swimmer: a fish, AAAH!, blub blub, and the texts stay readable when coming home
+  const sw = tileEls(at("pool", "home", "home"))[0];
+  assert(sw.querySelector(".a-sw-fish") && /AAAH!/.test(sw.innerHTML) && /blub blub/.test(sw.innerHTML));
+  assert(sw.querySelector(".a-sw-me image, .a-sw-me text"), "their face on the swimmer");
+});
+
 test("config errors", () => {
   const bad = [
     [{ foo: 1 }, /Unknown option 'foo'/],
@@ -341,7 +368,9 @@ test("config errors", () => {
     [{ people: [{ entity: "person.a", battery: "sensor.x" }] }, /unknown key 'battery'/],
     [{ cat: "yes" }, /cat must be true, false or a number/],
     [{ cat: 150 }, /cat must be true, false or a number/],
-    [{ people: [{ entity: "person.alex", away: "skydiving" }] }, /away must be one of race_bike, running, shopping, soccer/],
+    [{ people: [{ entity: "person.alex", away: "skydiving" }] }, /away must be one of race_bike, running, shopping, soccer, swimming/],
+    [{ people: [{ entity: "person.alex", away: { Pool: "diving" } }] }, /'Pool: diving' is not one of them/],
+    [{ people: [{ entity: "person.alex", away: ["running"] }] }, /one per zone/],
     [{ tap_action: "more-info" }, /tap_action must be an action/],
   ];
   for (const [config, re] of bad) {
@@ -399,6 +428,12 @@ test("editor: changes are written as the smallest config, and every written conf
   assert.strictEqual(ad.person_1.away, "soccer");
   assert.strictEqual(ad.person_2.away, "", "no activity: empty");
   same(Editor.toConfig(ad, act), act, "away round trip");
+  const zoned = { type: "custom:streetview-house", people: [{ entity: "person.alex", away: { Pool: "swimming", default: "running" } }] };
+  const zd = Editor.toData(zoned);
+  assert.strictEqual(zd.person_1.away, "zones", "per zone shows as such in the editor");
+  same(Editor.toConfig(zd, zoned), zoned, "and the zones survive the editor");
+  zd.person_1.away = "soccer";
+  same(Editor.toConfig(zd, zoned).people, [{ entity: "person.alex", away: "soccer" }], "picking one activity replaces the zones");
   const often = Editor.toData({ type: "custom:streetview-house", cat: 80 });
   assert.strictEqual(often.cat, 80);
   same(Editor.toConfig(often, { type: "custom:streetview-house" }), { type: "custom:streetview-house", cat: 80 });

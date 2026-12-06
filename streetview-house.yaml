@@ -18,7 +18,9 @@ people:
   - entity: person.sam
     portrait: /local/streetview-house/sam.webp
     height: 0.97
-    away: running
+    away:             # or one activity per zone
+      Pool: swimming
+      default: running
   - entity: person.robin
     portrait: /local/streetview-house/robin.webp
     away: shopping
