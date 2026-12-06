@@ -69,7 +69,7 @@ entities:
 | `height` | `0.95` | 0.5 to 1.2: how big the portrait stands in the tile (shorter people a bit smaller) |
 | `distance` | none | proximity distance sensor |
 | `direction` | none | proximity direction of travel (`towards` means coming home: the door light pulses while nobody is home) |
-| `away` | none | what the away tile shows: `race_bike`, `running`, `shopping` or `soccer` (see Away tiles); none: name, pin and place |
+| `away` | none | what the away tile shows: `race_bike`, `running`, `shopping`, `soccer` or `swimming`, or one per zone (see Away tiles); none: name, pin and place |
 
 `null` works the same as leaving a key out.
 
@@ -83,6 +83,22 @@ With `away` set, someone who is away (or unknown: no tracker, phone off) gets th
 | `running` | runs; every 8 s a cow walks in and gets a "MOOOOH!" |
 | `shopping` | walks with two shopping bags; every 7 s a bag bursts: banknotes pop out and flutter down, coins spill and bounce away |
 | `soccer` | kicks two goals, then one over the bar |
+| `swimming` | front crawl in a swim cap; every 8 s a fish comes up, "AAAH!", down he goes (blub blub), then pops back up |
+
+#### One activity per zone
+
+`away` can also pick an activity by zone. The keys are the zone names as the person entity shows them (case does not matter), `away` matches plain away (`not_home`), and `default` covers anywhere else and unknown:
+
+```yaml
+people:
+  - entity: person.alex
+    away:
+      Pool: swimming
+      Work: race_bike
+      default: running
+```
+
+Without a match and without `default` the tile shows name, pin and place. In the visual editor this shows as "Per zone (set in YAML)"; picking one activity there replaces the zones.
 
 Coming home turns the figure towards home. Under reduced motion the figures stand still.
 

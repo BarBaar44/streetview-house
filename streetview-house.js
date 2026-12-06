@@ -17,7 +17,7 @@
 // Everything sits in one block so the top-level names cannot clash with the
 // sister cards when the files are loaded as classic scripts.
 {
-const VERSION = "0.6.0";
+const VERSION = "0.7.0";
 
 const SV_HOLD_MS = 500;
 const SV_MOVE_PX = 8;
@@ -307,7 +307,23 @@ const SV_STYLE = `
  * its own little mishap now and then. Picked per person with `away:` in the card config; the card
  * knows nothing about who does what.
  */
-const SV_AWAY = ["race_bike", "running", "shopping", "soccer"];
+const SV_AWAY = ["race_bike", "running", "shopping", "soccer", "swimming"];
+
+/*
+ * Which activity for someone away: `away` is one activity, or one per zone ({ Pool: "swimming",
+ * default: "running" }; zone names as the person entity shows them, case does not matter).
+ * Plain away (not_home) also matches "away"; unknown (no tracker) only gets the default.
+ */
+function svAwayFor(away, raw, presence) {
+  if (!away) return null;
+  if (typeof away === "string") return away;
+  const k = svKey(raw);
+  if (presence === "away") {
+    if (away[k]) return away[k];
+    if (k === "not_home" && away.away) return away.away;
+  }
+  return away.default || null;
+}
 
 /*
  * kind: one of SV_AWAY. face: { href } for a picture, else { initial }. id: unique per tile, for
@@ -411,6 +427,33 @@ function svAway(kind, face, id, back) {
       ${txt(76, 36, "GOAL!", 'font-size="12" font-weight="800" fill="#ffd600" stroke="#111" stroke-width=".5"', "a-cheer")}
       ${txt(76, 36, "MISS…", 'font-size="11" font-weight="800" fill="#9b9b9b" stroke="#111" stroke-width=".4"', "a-boo")}</g>`;
   }
+  if (kind === "swimming") {
+    // front crawl; every 8 s a fish comes up, AAAH!, down he goes (blub blub), then pops back up
+    const waves = (y, cls, col) => `<g class="a-sw-waves ${cls}"><path d="M-20 ${y} ${Array.from({ length: 9 }, () => "q5 -3 10 0 q5 3 10 0").join(" ")}" fill="none" stroke="${col}" stroke-width="1.4"/></g>`;
+    const arm = (cls) => `<g class="a-sw-arm ${cls}"><path d="M56 58 l-12 -2" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/><path d="M56 58 l-12 -2" fill="none" stroke="${SKIN}" stroke-width="3" stroke-linecap="round"/></g>`;
+    s = `<g class="a-swim"><rect x="-10" y="54" width="142" height="30" fill="#1e88e5" opacity=".28"/>${waves(54, "", "#64b5f6")}
+      <g class="a-sw-fish"><g transform="translate(84 60)">
+        <g class="a-sw-tail"><path d="M14 0 l8 -6 l-2 6 l2 6 Z" fill="#ff8a65" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/></g>
+        <path d="M-12 0 C-10 -8 8 -9 15 0 C8 8 -10 8 -12 0 Z" fill="#9ccc65" stroke="#111" stroke-width="1.3"/>
+        <path d="M-4 -6 l2 -6 l2 5 l2 -6 l2 6 l2 -5 l1 6" fill="#ff8a65" stroke="#111" stroke-width="1" stroke-linejoin="round"/>
+        <path d="M-3 -6 v11 M2 -7 v13 M7 -6 v11" stroke="#33691e" stroke-width="1.6"/>
+        <circle cx="-7" cy="-2" r="2.2" fill="#fff" stroke="#111" stroke-width=".8"/><circle cx="-7.6" cy="-2" r="1" fill="#111"/>
+        <path d="M-12 2 q2 2 4 0" fill="none" stroke="#111" stroke-width=".9"/>
+        <path d="M2 4 l3 4 l2 -3" fill="#ff8a65" stroke="#111" stroke-width=".8"/></g></g>
+      <g class="a-sw-me"><g class="a-sw-bob">
+        <path d="M30 60 C40 55 62 55 74 60 C62 64 40 64 30 60 Z" fill="${SKIN}" stroke="#111" stroke-width="1.2" opacity=".55"/>
+        ${arm("")}${arm("b")}
+        ${head(66, 50, 9, `<path d="M57 49 C57 39 75 39 75 49 L72 47 C69 43 63 43 60 47 Z" fill="#e53935" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/>`)}
+        <g class="a-sw-splash"><path d="M40 55 l-3 -5 M44 54 l0 -6 M48 55 l3 -5" stroke="#bbdefb" stroke-width="1.4" stroke-linecap="round"/></g>
+        <circle class="a-sw-bub" cx="78" cy="62" r="1.4" fill="none" stroke="#bbdefb" stroke-width=".8"/><circle class="a-sw-bub b" cx="81" cy="64" r="1" fill="none" stroke="#bbdefb" stroke-width=".8"/>
+      </g></g>
+      <g class="a-sw-yikes"><path d="M80 20 h32 a4 4 0 0 1 4 4 v7 a4 4 0 0 1 -4 4 h-26 l-8 6 l3 -6 h-1 a4 4 0 0 1 -4 -4 v-7 a4 4 0 0 1 4 -4 Z" fill="#f4f2ee" ${L}/>
+        ${txt(96, 30.5, "AAAH!", 'font-size="8.5" font-weight="800" fill="#e53935"')}</g>
+      <circle class="a-sw-blub" cx="64" cy="68" r="2" fill="none" stroke="#e3f2fd" stroke-width="1"/><circle class="a-sw-blub b" cx="69" cy="70" r="1.5" fill="none" stroke="#e3f2fd" stroke-width="1"/><circle class="a-sw-blub c" cx="66" cy="72" r="2.4" fill="none" stroke="#e3f2fd" stroke-width="1"/>
+      ${txt(66, 47, "blub blub", 'font-size="7" font-style="italic" font-weight="700" fill="#e3f2fd"', "a-sw-blubtxt")}
+      <g class="a-sw-pop"><path d="M56 54 l-4 -6 M61 52 l-1 -7 M71 52 l1 -7 M76 54 l4 -6" stroke="#e3f2fd" stroke-width="1.5" stroke-linecap="round"/></g>
+      ${waves(57, "b", "#90caf9")}<rect x="-10" y="60" width="142" height="30" fill="#1565c0" opacity=".25"/></g>`;
+  }
   return back ? `<g transform="translate(122 0) scale(-1 1)">${s}</g>` : s;
 }
 
@@ -495,8 +538,39 @@ const SV_AWAY_STYLE = `
   @keyframes a-boo { 0%, 84% { opacity: 0; } 87%, 95% { opacity: 1; } 98%, 100% { opacity: 0; } }
   .a-boo { opacity: 0; animation: a-boo 7.2s ease-out infinite; }
 
+  /* swimming: 8 s; the fish comes up at 55 to 66 %, AAAH! at 71 %, he is under water 79 to 86 %, pops up at 91 % */
+  @keyframes a-sw-waves { to { transform: translateX(-20px); } }
+  .a-sw-waves { animation: a-sw-waves 1.6s linear infinite; }
+  .a-sw-waves.b { animation-duration: 2.4s; animation-direction: reverse; }
+  @keyframes a-sw-stroke { 0% { transform: rotate(0); opacity: 1; } 45% { transform: rotate(-200deg); opacity: 1; } 50%, 100% { transform: rotate(-200deg); opacity: 0; } }
+  .a-sw-arm { transform-box: view-box; transform-origin: 56px 58px; animation: a-sw-stroke .9s linear infinite; }
+  .a-sw-arm.b { animation-delay: -.45s; }
+  @keyframes a-sw-bob { 50% { transform: translateY(1.2px); } }
+  .a-sw-bob { animation: a-sw-bob .45s ease-in-out infinite; }
+  @keyframes a-sw-splash { 0%, 100% { opacity: 0; transform: scale(.5); } 20% { opacity: 1; transform: scale(1); } 60% { opacity: 0; transform: scale(1.3); } }
+  .a-sw-splash { transform-box: fill-box; transform-origin: 50% 100%; animation: a-sw-splash .45s ease-out infinite; }
+  @keyframes a-sw-bub { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: .9; } 100% { opacity: 0; transform: translateY(-14px); } }
+  .a-sw-bub { animation: a-sw-bub 1.4s ease-out infinite; } .a-sw-bub.b { animation-delay: -.7s; }
+  @keyframes a-sw-fish { 0%, 55% { transform: translate(90px, 8px); } 66% { transform: translate(14px, 2px); } 70%, 88% { transform: translate(8px, -2px); } 96%, 100% { transform: translate(90px, 8px); } }
+  .a-sw-fish { transform: translate(90px, 8px); animation: a-sw-fish 8s ease-in-out infinite; }
+  @keyframes a-sw-fin { 50% { transform: rotate(14deg); } }
+  .a-sw-tail { transform-box: fill-box; transform-origin: 0% 50%; animation: a-sw-fin .3s ease-in-out infinite; }
+  @keyframes a-sw-sink { 0%, 68% { transform: none; } 71% { transform: translateY(-4px); } 73% { transform: translateY(-2px) rotate(-5deg); }
+    79% { transform: translateY(20px) rotate(8deg); } 86% { transform: translateY(22px) rotate(-6deg); } 91% { transform: translateY(-5px); } 94% { transform: translateY(1px); } 97%, 100% { transform: none; } }
+  .a-sw-me { transform-box: view-box; transform-origin: 66px 56px; animation: a-sw-sink 8s ease-in-out infinite; }
+  @keyframes a-sw-yikes { 0%, 69% { opacity: 0; transform: scale(.4); } 71% { opacity: 1; transform: scale(1.15); } 73%, 77% { opacity: 1; transform: scale(1); } 79%, 100% { opacity: 0; } }
+  .a-sw-yikes { opacity: 0; transform-box: fill-box; transform-origin: 10% 100%; animation: a-sw-yikes 8s ease-out infinite; }
+  @keyframes a-sw-blub { 0%, 78% { opacity: 0; transform: translateY(0); } 80% { opacity: 1; } 88% { opacity: 1; transform: translateY(-16px); } 90%, 100% { opacity: 0; transform: translateY(-18px); } }
+  .a-sw-blub { opacity: 0; animation: a-sw-blub 8s ease-out infinite; }
+  .a-sw-blub.b { animation-delay: .25s; } .a-sw-blub.c { animation-delay: .5s; }
+  @keyframes a-sw-blubtxt { 0%, 80% { opacity: 0; } 82%, 88% { opacity: 1; } 90%, 100% { opacity: 0; } }
+  .a-sw-blubtxt { opacity: 0; animation: a-sw-blubtxt 8s linear infinite; }
+  @keyframes a-sw-pop { 0%, 89% { opacity: 0; transform: scale(.5); } 91% { opacity: 1; transform: scale(1.2); } 95%, 100% { opacity: 0; transform: scale(1.5); } }
+  .a-sw-pop { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: a-sw-pop 8s ease-out infinite; }
+
   @media (prefers-reduced-motion: reduce) {
     .act-pic * { animation: none !important; }
+    .a-sw-yikes, .a-sw-blub, .a-sw-blubtxt, .a-sw-pop { opacity: 0 !important; }
     .a-ball.a-goal { offset-distance: 0%; }
     .a-miss, .a-cheer, .a-boo, .a-moo, .a-oops, .a-note, .a-coin { opacity: 0 !important; }
   }
@@ -558,8 +632,20 @@ class StreetviewHouse extends HTMLElement {
       const h = p.height == null ? SV_PERSON_DEFAULTS.height : svNum(p.height);
       if (h === null || h < 0.5 || h > 1.2) throw new Error(`people[${n}].height must be a number from 0.5 to 1.2`);
       out.height = h;
-      if (p.away != null && !SV_AWAY.includes(p.away)) throw new Error(`people[${n}].away must be one of ${SV_AWAY.join(", ")} (or left out)`);
-      out.away = p.away || null;
+      out.away = null;
+      if (p.away != null && p.away !== "") {
+        const bad = `people[${n}].away must be one of ${SV_AWAY.join(", ")}, or one per zone ({ Zone: activity, default: activity })`;
+        if (typeof p.away === "string") {
+          if (!SV_AWAY.includes(p.away)) throw new Error(bad);
+          out.away = p.away;
+        } else if (typeof p.away === "object" && !Array.isArray(p.away)) {
+          out.away = {};
+          for (const [zone, act] of Object.entries(p.away)) {
+            if (!SV_AWAY.includes(act)) throw new Error(`${bad}; '${zone}: ${act}' is not one of them`);
+            out.away[svKey(zone)] = act;
+          }
+        } else throw new Error(bad);
+      }
       return out;
     });
 
@@ -793,7 +879,7 @@ class StreetviewHouse extends HTMLElement {
       }
     }
     const pic = s && s.attributes && s.attributes.entity_picture ? s.attributes.entity_picture : null;
-    return { name, presence, line, coming, entityPicture: pic };
+    return { name, presence, line, coming, entityPicture: pic, raw };
   }
 
   /*
@@ -846,7 +932,7 @@ class StreetviewHouse extends HTMLElement {
       const im = p.portrait ? this._img[p.portrait] : null;
       const picture = p.portrait && (!im || im.ok !== false) ? p.portrait : x.entityPicture || null;
       // unknown (no tracker, phone off) counts as out doing their thing too
-      const act = x.presence !== "home" && p.away ? p.away : null;
+      const act = x.presence !== "home" ? svAwayFor(p.away, x.raw, x.presence) : null;
       if (act) {
         // what they are doing while away: their face on a little figure, no name needed with a picture
         face = `<svg class="act-pic" viewBox="0 0 122 80" preserveAspectRatio="xMidYMax meet">${svAway(act, picture ? { href: picture } : { initial: (x.name || "?").charAt(0).toUpperCase() }, `${this._uid}-t${i}`, x.coming)}</svg>`;
@@ -893,6 +979,8 @@ const SV_EDITOR_SCHEMA = [
         { value: "running", label: "Running (now and then a cow)" },
         { value: "shopping", label: "Shopping (now and then money falls out)" },
         { value: "soccer", label: "Soccer (now and then a miss)" },
+        { value: "swimming", label: "Swimming (now and then a fish)" },
+        { value: "zones", label: "Per zone (set in YAML)" },
       ] } } },
       { name: "distance", selector: { entity: { domain: "sensor" } } },
       { name: "direction", selector: { entity: { domain: "sensor" } } },
@@ -949,7 +1037,7 @@ class StreetviewHouseEditor extends HTMLElement {
       for (const role of SV_PERSON_ROLES) d[role] = p[role] || "";
       d.name = p.name != null ? p.name : "";
       d.portrait = p.portrait || "";
-      d.away = p.away || "";
+      d.away = typeof p.away === "string" ? p.away : p.away ? "zones" : "";
       d.height = p.height != null ? svNum(p.height) : SV_PERSON_DEFAULTS.height;
       data[slot] = d;
     });
@@ -977,7 +1065,10 @@ class StreetviewHouseEditor extends HTMLElement {
       for (const role of SV_PERSON_ROLES) if (d[role]) p[role] = d[role];
       if (d.name) p.name = d.name;
       if (d.portrait) p.portrait = d.portrait;
-      if (d.away) p.away = d.away;
+      if (d.away === "zones") {
+        const prev = ((previous || {}).people || [])[SV_SLOTS.indexOf(slot)];
+        if (prev && typeof prev === "object" && prev.away && typeof prev.away === "object") p.away = prev.away;
+      } else if (d.away) p.away = d.away;
       const h = svNum(d.height);
       if (h != null && h !== SV_PERSON_DEFAULTS.height) p.height = h;
       people.push(p);

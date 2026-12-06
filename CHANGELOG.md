@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.0
+
+* New away activity `swimming`: front crawl in a swim cap with their face; every 8 s a fish comes up, "AAAH!", down they go (blub blub), and pop back up.
+* `away` can be one activity per zone: `{ Pool: swimming, Work: race_bike, default: running }`. Zone names as the person entity shows them, case does not matter; `away` matches plain away, `default` anywhere else and unknown. The visual editor keeps the zones ("Per zone (set in YAML)").
+
 ## v0.6.0
 
 * Shopping: when money falls out, it is a lot more. Every 7 s a bag bursts: seven banknotes pop out and flutter down and six coins spill and bounce; then nothing for a while.
