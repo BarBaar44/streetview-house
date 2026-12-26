@@ -532,7 +532,7 @@ const SV_AWAY_STYLE = `
     82% { transform: translate(24px, -4px) rotate(480deg); } 88%, 100% { transform: translate(26px, 0) rotate(560deg) scaleX(.8); } }
   .a-cr-frontoff { transform-box: view-box; transform-origin: 85px 61px; animation: a-cr-frontoff 10s ease-out infinite; }
 
-  /* Bart: launched over the bars, a full somersault and a half, lands flat on his back further down the road */
+  /* the rider: launched over the bars, a full somersault and a half, lands flat on his back further down the road */
   @keyframes a-cr-fly { 0%, 62% { transform: none; } 65% { transform: translate(10px, -16px) rotate(90deg); } 68% { transform: translate(16px, -26px) rotate(220deg); }
     71% { transform: translate(24px, -14px) rotate(360deg); } 74% { transform: translate(22px, 12px) rotate(470deg); } 76% { transform: translate(22px, 9px) rotate(450deg); }
     78%, 100% { transform: translate(22px, 11px) rotate(450deg); } }
