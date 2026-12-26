@@ -79,7 +79,7 @@ With `away` set, someone who is away (or unknown: no tracker, phone off) gets th
 
 | `away` | What happens |
 |---|---|
-| `race_bike` | rides a race bike; every 9 s the front wheel comes off, the bike nose-dives, stars, and the wheel rolls back |
+| `race_bike` | rides a race bike; every 10 s a total crash: a rock, over the bars, the bike lands upside down and falls apart, helmet and parts everywhere, CRASH!, flat on the road seeing stars, a little white flag; then back on the bike |
 | `running` | runs; every 8 s a cow walks in and gets a "MOOOOH!" |
 | `shopping` | walks with two shopping bags; every 7 s a bag bursts: banknotes pop out and flutter down, coins spill and bounce away |
 | `soccer` | kicks two goals, then one over the bar |

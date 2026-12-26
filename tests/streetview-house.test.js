@@ -301,7 +301,7 @@ test("away tiles: the chosen activity with their face, turned round when coming 
   const away = states({ "person.alex": st("not_home"), "person.sam": st("Work"), "person.robin": st("not_home", { entity_picture: "/api/image/robin.jpg" }), "person.kim": st("home") });
   const c = render(away, { people });
   const t = tileEls(c);
-  assert(t[0].classList.contains("act") && t[0].querySelector(".a-bike .a-loose"), "race bike, front wheel that comes off");
+  assert(t[0].classList.contains("act") && t[0].querySelector(".a-bike .a-cr-frontoff") && t[0].querySelector(".a-cr-rock") && /CRASH!/.test(t[0].innerHTML), "race bike, and the big crash");
   assert(t[0].querySelector("image").getAttribute("href") === "/local/streetview-house/alex.webp", "their portrait as the face");
   assert(!t[0].querySelector(".n"), "a face says who it is: no name");
   assert(!t[0].querySelector(".pin"), "no pin on an activity tile");

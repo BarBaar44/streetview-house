@@ -2,6 +2,7 @@
 
 ## v0.7.0
 
+* `race_bike` now crashes for real: every 10 s a rock stops the front wheel, the rider goes over the bars in a somersault and a half, the bike lands upside down, both wheels come off, the helmet, chain, bolts, bidon and saddle fly, CRASH! and a dust cloud, then flat on the road seeing stars, waving a little white flag; a fade, and back on the bike.
 * New away activity `swimming`: front crawl in a swim cap with their face; every 8 s a fish comes up, "AAAH!", down they go (blub blub), and pop back up.
 * `away` can be one activity per zone: `{ Pool: swimming, Work: race_bike, default: running }`. Zone names as the person entity shows them, case does not matter; `away` matches plain away, `default` anywhere else and unknown. The visual editor keeps the zones ("Per zone (set in YAML)").
 
