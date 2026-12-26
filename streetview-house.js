@@ -355,21 +355,38 @@ function svAway(kind, face, id, back) {
   let s = "";
 
   if (kind === "race_bike") {
-    // every 9 s the front wheel comes off and rolls away, the bike nose-dives, stars, the wheel rolls back
-    s = `<g class="a-bike">${road("fast")}
-      <g stroke="#666" stroke-width="1.2" stroke-linecap="round"><path d="M14 36 h-8"/><path d="M18 46 h-12"/><path d="M14 56 h-9"/></g>
-      <g class="a-dive"><g class="a-lean">${wheel(40)}
-      ${limb("a-legB", 55, 44, "l8 8 l-3 9", "#1d1d1d", 3.4, 18)}
-      <path d="M40 61 L58 61 L52 44 Z M58 61 L76 46 L52 44 M76 46 L85 61" fill="none" stroke="#e53935" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M49 43 h7" stroke="#111" stroke-width="2" stroke-linecap="round"/>
-      <path d="M76 46 l1 -4 l4 0 q3 0 2 4 q-1 3 -3 2" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round"/>
-      <g class="a-crank"><path d="M58 61 l0 -5 M58 61 l0 5" stroke="#111" stroke-width="1.6"/><circle cx="58" cy="61" r="2.4" fill="#cfcfcf" stroke="#111"/></g>
-      <path d="M53 44 C58 36 68 34 74 37 L72 43 C66 41 60 43 57 46 Z" fill="#ffd600" ${L}/>
-      ${limb("a-legA", 55, 44, "l9 7 l-2 10", "#1d1d1d", 3.4, 18)}
-      ${limb("", 71, 38, "l5 5 l4 2", SKIN, 2.6, 0)}
-      ${head(78, 31, 8, `<path d="M69.5 29 C69.5 20 85 19 88 27 L85 28 C82 24 74 24 72 30 Z" fill="#e53935" ${L}/>`)}
-      <g class="a-oops">${star(86, 40, 9)}${star(94, 34, 7)}${star(90, 46, 6)}</g></g></g>
-      <g class="a-loose">${wheel(85)}</g></g>`;
+    // every 10 s a total crash: a rock, over the bars, the bike in pieces, flat on the road, a white flag; then back on the bike
+    const dashes = [0, 1, 2, 3, 4, 5, 6].map((i) => `<path d="M${i * 24 - 6} 76.5 h10" stroke="#555" stroke-width="1.2" stroke-linecap="round"/>`).join("");
+    s = `<g class="a-bike"><g class="a-cr-scene"><path d="M-10 73 H140" stroke="#3a3a3a" stroke-width="1.2"/>
+      <g class="a-cr-road-moving"><g class="a-road fast">${dashes}</g></g><g class="a-cr-road-still">${dashes}</g>
+      <g class="a-cr-speed" stroke="#666" stroke-width="1.2" stroke-linecap="round"><path d="M14 36 h-8"/><path d="M18 46 h-12"/><path d="M14 56 h-9"/></g>
+      <g class="a-cr-rockwrap"><g class="a-cr-rock"><path d="M90 73 q1 -6 6 -6 q5 0 6 6 Z" fill="#8d8d8d" ${L}/><path d="M93 70 l3 -1" stroke="#bbb" stroke-width=".8"/></g></g>
+      <g class="a-cr-bike"><g class="a-cr-rearoff">${wheel(40)}</g>
+        <path d="M40 61 L58 61 L52 44 Z M58 61 L76 46 L52 44 M76 46 L85 61" fill="none" stroke="#e53935" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M49 43 h7" stroke="#111" stroke-width="2" stroke-linecap="round"/>
+        <path d="M76 46 l1 -4 l4 0 q3 0 2 4 q-1 3 -3 2" fill="none" stroke="#111" stroke-width="1.6" stroke-linecap="round"/>
+        <g class="a-crank"><path d="M58 61 l0 -5 M58 61 l0 5" stroke="#111" stroke-width="1.6"/><circle cx="58" cy="61" r="2.4" fill="#cfcfcf" stroke="#111"/></g></g>
+      <g class="a-cr-frontoff">${wheel(85)}</g>
+      <g class="a-cr-rider"><g class="a-lean">
+        <g class="a-cr-pedalling">${limb("a-legB", 55, 44, "l8 8 l-3 9", "#1d1d1d", 3.4, 18)}</g>
+        <g class="a-cr-flailing">${limb("a-cr-flailB", 55, 44, "l8 8 l-3 9", "#1d1d1d", 3.4, 0)}</g>
+        <path d="M53 44 C58 36 68 34 74 37 L72 43 C66 41 60 43 57 46 Z" fill="#ffd600" ${L}/>
+        <g class="a-cr-pedalling">${limb("a-legA", 55, 44, "l9 7 l-2 10", "#1d1d1d", 3.4, 18)}</g>
+        <g class="a-cr-flailing">${limb("a-cr-flail", 55, 44, "l9 7 l-2 10", "#1d1d1d", 3.4, 0)}</g>
+        ${limb("a-cr-flail", 71, 38, "l5 5 l4 2", SKIN, 2.6, 0)}
+        ${head(78, 31, 8)}</g></g>
+      <g class="a-cr-helmet"><path d="M69.5 29 C69.5 20 85 19 88 27 L85 28 C82 24 74 24 72 30 Z" fill="#e53935" ${L}/></g>
+      <g class="a-cr-d a-cr-d1"><circle cx="58" cy="61" r="1.6" fill="#cfcfcf" stroke="#111" stroke-width=".7"/></g>
+      <g class="a-cr-d a-cr-d2"><path d="M60 60 q3 -3 6 0 q3 3 6 0" fill="none" stroke="#555" stroke-width="1.4" stroke-dasharray="1.2 .8"/></g>
+      <g class="a-cr-d a-cr-d3"><rect x="62" y="50" width="4" height="7" rx="1.5" fill="#29b6f6" stroke="#111" stroke-width=".8"/></g>
+      <g class="a-cr-d a-cr-d4"><path d="M48 42 h8 q1 0 0 2 h-7 Z" fill="#1d1d1d" stroke="#111" stroke-width=".6"/></g>
+      <g class="a-cr-dust"><ellipse cx="86" cy="71" rx="14" ry="5" fill="#9e9e9e" opacity=".7"/><ellipse cx="78" cy="67" rx="7" ry="5" fill="#bdbdbd" opacity=".6"/><ellipse cx="94" cy="66" rx="6" ry="4" fill="#bdbdbd" opacity=".6"/></g>
+      <g class="a-cr-dust b"><ellipse cx="72" cy="70" rx="9" ry="4" fill="#9e9e9e" opacity=".6"/></g>
+      <g class="a-cr-crash"><path d="M86 30 l6 -9 l3 7 l8 -6 l-1 8 l10 -2 l-6 7 l8 4 l-10 2 l3 8 l-8 -4 l-3 8 l-4 -7 l-8 5 l1 -8 l-9 0 l6 -6 Z" fill="#ffd600" stroke="#111" stroke-width="1"/>
+        ${txt(99, 37, "CRASH!", 'font-size="8" font-weight="900" fill="#e53935"')}</g>
+      <g class="a-cr-stars"><g transform="translate(82 58)">${star(-9, 0, 8)}${star(2, -5, 6)}${star(4, 4, 5)}</g></g>
+      <g class="a-cr-flag"><path d="M100 66 V48" stroke="#8d6e63" stroke-width="1.2" stroke-linecap="round"/><g class="a-cr-cloth"><path d="M100 48 h9 v6 h-9 Z" fill="#fff" stroke="#111" stroke-width=".8"/></g></g>
+    </g></g>`;
   } else if (kind === "running") {
     // every 8 s a cow walks in and gets yelled at
     s = `<g class="a-run">${road("")}<g class="a-bob">
@@ -482,18 +499,88 @@ const SV_AWAY_STYLE = `
   @keyframes a-moo { 0%, 72% { opacity: 0; transform: scale(.4); } 75% { opacity: 1; transform: scale(1.12); } 77%, 89% { opacity: 1; transform: scale(1); } 92%, 100% { opacity: 0; transform: scale(1); } }
   .a-moo { opacity: 0; transform-box: fill-box; transform-origin: 0% 60%; animation: a-moo 8s ease-out infinite; }
 
+  /* race bike: 10 s; riding, a rock at 62 %, the crash 62 to 76 %, lying in the wreck 76 to 92 %, fade, back on the bike */
   .a-crank { transform-box: view-box; transform-origin: 58px 61px; animation: a-spin .6s linear infinite; }
   @keyframes a-pedal { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
   .a-bike .a-legA { animation: a-pedal .6s linear infinite; }
   .a-bike .a-legB { animation: a-pedal .6s linear infinite; animation-delay: -.3s; }
   @keyframes a-lean { 50% { transform: translateY(.8px); } }
   .a-lean { animation: a-lean .3s ease-in-out infinite; }
-  @keyframes a-loose { 0%, 70% { transform: none; } 82% { transform: translateX(90px); } 84%, 88% { transform: translateX(90px); opacity: 0; } 89% { transform: translateX(90px); opacity: 1; } 97%, 100% { transform: none; } }
-  .a-loose { animation: a-loose 9s ease-in infinite; }
-  @keyframes a-dive { 0%, 70% { transform: none; } 74%, 92% { transform: rotate(22deg); } 97%, 100% { transform: none; } }
-  .a-dive { transform-box: view-box; transform-origin: 40px 72px; animation: a-dive 9s cubic-bezier(.5, 0, .6, 1.6) infinite; }
-  @keyframes a-oops { 0%, 74% { opacity: 0; transform: rotate(0); } 76%, 90% { opacity: 1; } 83% { transform: rotate(25deg); } 93%, 100% { opacity: 0; transform: rotate(0); } }
-  .a-oops { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: a-oops 9s linear infinite; }
+  /* the road stops when he does */
+  @keyframes a-cr-moving { 0%, 61% { opacity: 1; } 62%, 96% { opacity: 0; } 97%, 100% { opacity: 1; } }
+  @keyframes a-cr-still { 0%, 61% { opacity: 0; } 62%, 96% { opacity: 1; } 97%, 100% { opacity: 0; } }
+  .a-cr-road-moving { animation: a-cr-moving 10s steps(1, end) infinite; }
+  .a-cr-road-still { opacity: 0; animation: a-cr-still 10s steps(1, end) infinite; }
+  .a-cr-speed { animation: a-cr-moving 10s steps(1, end) infinite; }
+
+  /* a rock comes along the road */
+  @keyframes a-cr-rock { 0%, 52% { transform: translateX(80px); } 62% { transform: translateX(0); } 100% { transform: translateX(0); } }
+  .a-cr-rock { animation: a-cr-rock 10s linear infinite; }
+  @keyframes a-cr-rockbye { 0%, 96% { opacity: 1; } 97%, 100% { opacity: 0; } }
+  .a-cr-rockwrap { animation: a-cr-rockbye 10s steps(1, end) infinite; }
+
+  /* the bike: front wheel hits the rock and stops, the bike goes over its front wheel and lands upside down, frame snaps */
+  @keyframes a-cr-bike { 0%, 62% { transform: none; } 66% { transform: rotate(60deg); } 70% { transform: translate(-12px, -16px) rotate(150deg); }
+    73% { transform: translate(-28px, -28px) rotate(182deg); } 75% { transform: translate(-30px, -31px) rotate(176deg); } 77%, 100% { transform: translate(-31px, -28px) rotate(180deg); } }
+  .a-cr-bike { transform-box: view-box; transform-origin: 85px 72px; animation: a-cr-bike 10s cubic-bezier(.45, 0, .7, 1) infinite; }
+  /* the rear wheel breaks off and rolls away to the left, wobbling */
+  @keyframes a-cr-rearoff { 0%, 72% { transform: none; } 80% { transform: translate(-22px, 0) rotate(-300deg); } 86% { transform: translate(-30px, 0) rotate(-420deg); }
+    90%, 100% { transform: translate(-32px, 0) rotate(-440deg); } }
+  .a-cr-rearoff { transform-box: view-box; transform-origin: 40px 61px; animation: a-cr-rearoff 10s ease-out infinite; }
+  /* the front wheel: buckled, it bounces off to the right */
+  @keyframes a-cr-frontoff { 0%, 64% { transform: none; } 70% { transform: translate(10px, -10px) rotate(160deg); } 76% { transform: translate(18px, 0) rotate(330deg); }
+    82% { transform: translate(24px, -4px) rotate(480deg); } 88%, 100% { transform: translate(26px, 0) rotate(560deg) scaleX(.8); } }
+  .a-cr-frontoff { transform-box: view-box; transform-origin: 85px 61px; animation: a-cr-frontoff 10s ease-out infinite; }
+
+  /* the rider: launched over the bars, a full somersault and a half, lands flat on his back further down the road */
+  @keyframes a-cr-fly { 0%, 62% { transform: none; } 65% { transform: translate(10px, -16px) rotate(90deg); } 68% { transform: translate(16px, -26px) rotate(220deg); }
+    71% { transform: translate(24px, -14px) rotate(360deg); } 74% { transform: translate(22px, 12px) rotate(470deg); } 76% { transform: translate(22px, 9px) rotate(450deg); }
+    78%, 100% { transform: translate(22px, 11px) rotate(450deg); } }
+  .a-cr-rider { transform-box: view-box; transform-origin: 62px 44px; animation: a-cr-fly 10s cubic-bezier(.3, 0, .6, 1) infinite; }
+  /* legs flailing in the air, then twitching on the ground */
+  @keyframes a-cr-flail { 0%, 62% { transform: none; } 64% { transform: rotate(40deg); } 66% { transform: rotate(-30deg); } 68% { transform: rotate(45deg); } 70% { transform: rotate(-35deg); }
+    72% { transform: rotate(30deg); } 76%, 79%, 83% { transform: rotate(-10deg); } 77.5%, 81% { transform: rotate(6deg); } 85%, 100% { transform: rotate(0); } }
+  .a-cr-flail { animation: a-cr-flail 10s linear infinite; }
+  .a-cr-flailB { animation: a-cr-flail 10s linear infinite; animation-delay: -.15s; }
+  /* the pedalling stops when he leaves the bike */
+  @keyframes a-cr-legs-on { 0%, 61% { opacity: 1; } 62%, 96% { opacity: 0; } 97%, 100% { opacity: 1; } }
+  @keyframes a-cr-legs-off { 0%, 61% { opacity: 0; } 62%, 96% { opacity: 1; } 97%, 100% { opacity: 0; } }
+  .a-cr-pedalling { animation: a-cr-legs-on 10s steps(1, end) infinite; }
+  .a-cr-flailing { opacity: 0; animation: a-cr-legs-off 10s steps(1, end) infinite; }
+
+  /* the helmet pops off and flies high, lands and rocks */
+  @keyframes a-cr-helmet { 0%, 64% { transform: none; } 68% { transform: translate(-6px, -30px) rotate(-200deg); } 73% { transform: translate(-30px, 20px) rotate(-420deg); }
+    76% { transform: translate(-36px, 46px) rotate(-540deg); } 78% { transform: translate(-37px, 42px) rotate(-525deg); } 80%, 100% { transform: translate(-38px, 46px) rotate(-540deg); } }
+  .a-cr-helmet { transform-box: view-box; transform-origin: 79px 25px; animation: a-cr-helmet 10s ease-out infinite; }
+
+  /* bits everywhere: bolts, the chain, a bidon, the saddle */
+  @keyframes a-cr-debris1 { 0%, 64% { transform: none; opacity: 0; } 65% { opacity: 1; } 72% { transform: translate(-18px, -22px) rotate(300deg); } 79%, 92% { transform: translate(-26px, 11px) rotate(420deg); opacity: 1; } 93%, 100% { opacity: 0; } }
+  @keyframes a-cr-debris2 { 0%, 64% { transform: none; opacity: 0; } 65% { opacity: 1; } 71% { transform: translate(14px, -28px) rotate(-260deg); } 78%, 92% { transform: translate(18px, 12px) rotate(-380deg); opacity: 1; } 93%, 100% { opacity: 0; } }
+  @keyframes a-cr-debris3 { 0%, 64% { transform: none; opacity: 0; } 65% { opacity: 1; } 70% { transform: translate(-4px, -34px) rotate(180deg); } 77%, 92% { transform: translate(4px, 18px) rotate(410deg); opacity: 1; } 93%, 100% { opacity: 0; } }
+  @keyframes a-cr-debris4 { 0%, 64% { transform: none; opacity: 0; } 65% { opacity: 1; } 72% { transform: translate(28px, -14px) rotate(500deg); } 80%, 92% { transform: translate(14px, 30px) rotate(540deg); opacity: 1; } 93%, 100% { opacity: 0; } }
+  .a-cr-d { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+  .a-cr-d1 { animation: a-cr-debris1 10s ease-out infinite; } .a-cr-d2 { animation: a-cr-debris2 10s ease-out infinite; }
+  .a-cr-d3 { animation: a-cr-debris3 10s ease-out infinite; } .a-cr-d4 { animation: a-cr-debris4 10s ease-out infinite; }
+
+  /* CRASH! and a dust cloud */
+  @keyframes a-cr-crash { 0%, 64% { opacity: 0; transform: scale(.2) rotate(-12deg); } 66% { opacity: 1; transform: scale(1.25) rotate(-8deg); } 68%, 74% { opacity: 1; transform: scale(1) rotate(-8deg); } 77%, 100% { opacity: 0; transform: scale(1.1) rotate(-8deg); } }
+  .a-cr-crash { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: a-cr-crash 10s ease-out infinite; }
+  @keyframes a-cr-dust { 0%, 72% { opacity: 0; transform: scale(.3); } 75% { opacity: .9; transform: scale(1); } 84% { opacity: .5; transform: scale(1.4); } 90%, 100% { opacity: 0; transform: scale(1.6); } }
+  .a-cr-dust { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: a-cr-dust 10s ease-out infinite; }
+  .a-cr-dust.b { animation-delay: .25s; }
+
+  /* lying there: stars round his head, a little white flag goes up */
+  @keyframes a-cr-stars { 0%, 77% { opacity: 0; transform: rotate(0); } 79%, 92% { opacity: 1; } 85% { transform: rotate(180deg); } 92%, 100% { opacity: 0; transform: rotate(360deg); } }
+  .a-cr-stars { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: a-cr-stars 10s linear infinite; }
+  @keyframes a-cr-flag { 0%, 82% { opacity: 0; transform: scaleY(0); } 85%, 92% { opacity: 1; transform: scaleY(1); } 93%, 100% { opacity: 0; } }
+  .a-cr-flag { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; animation: a-cr-flag 10s ease-out infinite; }
+  @keyframes a-cr-wave { 50% { transform: skewY(12deg); } }
+  .a-cr-cloth { transform-box: fill-box; transform-origin: 0% 50%; animation: a-cr-wave .5s ease-in-out infinite; }
+
+  /* everything fades, and he is back on the bike as if nothing happened */
+  @keyframes a-cr-scene { 0%, 92% { opacity: 1; } 95% { opacity: 0; } 97% { opacity: 0; } 100% { opacity: 1; } }
+  .a-cr-scene { animation: a-cr-scene 10s linear infinite; }
+
 
   .a-shop .a-legA, .a-shop .a-legB { --a: 22deg; }
   .a-shop .a-legA { animation: a-swing .55s ease-in-out infinite alternate; }
@@ -572,7 +659,8 @@ const SV_AWAY_STYLE = `
     .act-pic * { animation: none !important; }
     .a-sw-yikes, .a-sw-blub, .a-sw-blubtxt, .a-sw-pop { opacity: 0 !important; }
     .a-ball.a-goal { offset-distance: 0%; }
-    .a-miss, .a-cheer, .a-boo, .a-moo, .a-oops, .a-note, .a-coin { opacity: 0 !important; }
+    .a-miss, .a-cheer, .a-boo, .a-moo, .a-note, .a-coin, .a-cr-road-still, .a-cr-flailing, .a-cr-d, .a-cr-crash, .a-cr-dust, .a-cr-stars, .a-cr-flag { opacity: 0 !important; }
+    .a-cr-rock { transform: translateX(80px) !important; }
   }
 `;
 
