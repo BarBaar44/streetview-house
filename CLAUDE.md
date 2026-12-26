@@ -37,4 +37,4 @@ Marketplace (formerly HACS) dashboard card (Lovelace) for the people in the owne
 
 1. Changes go through a pull request; the owner merges.
 2. Bump `VERSION`, add the CHANGELOG section in the PR that is meant to become a release.
-3. The owner pushes the `vX.Y.Z` tag. **Never tag or release without the owner's explicit go.**
+3. The owner releases: pushes the `vX.Y.Z` tag, or presses "Run workflow" on the Release workflow (Actions tab, works from the GitHub app), which tags the VERSION on `main` and refuses a tag that already exists. **Never tag or release without the owner's explicit go.** Sessions cannot push tags or create releases (the proxy blocks it).

@@ -1,8 +1,13 @@
 name: Release
 
+# Two ways to release:
+# 1. push a vX.Y.Z tag, or
+# 2. press "Run workflow" on the Release workflow in the Actions tab (works from the GitHub app):
+#    it releases the VERSION on main as vX.Y.Z, and refuses if that tag already exists.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,32 +17,45 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Tag must match VERSION in streetview-house.js
+      - name: Tag and VERSION in streetview-house.js
         run: |
           FILE_VERSION=$(grep -oP 'const VERSION = "\K[^"]+' streetview-house.js)
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
-          echo "file: $FILE_VERSION  tag: $TAG_VERSION"
-          test "$FILE_VERSION" = "$TAG_VERSION"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            test "${GITHUB_REF_NAME}" = "main" || { echo "Run it on main, not ${GITHUB_REF_NAME}"; exit 1; }
+            TAG="v${FILE_VERSION}"
+            if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+              echo "${TAG} is already released. Bump VERSION and add a CHANGELOG section first."; exit 1
+            fi
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "file: ${FILE_VERSION}  tag: ${TAG}"
+          test "v${FILE_VERSION}" = "${TAG}"
+          echo "TAG=${TAG}" >> "$GITHUB_ENV"
 
       - run: npm install --no-audit --no-fund
       - run: npm test
 
       - name: Release notes from CHANGELOG.md
         run: |
-          awk -v tag="## ${GITHUB_REF_NAME}" '
+          awk -v tag="## ${TAG}" '
             $0 == tag { found = 1; next }
             found && /^## / { exit }
             found { print }
           ' CHANGELOG.md > notes.md
-          test -s notes.md || { echo "No section '## ${GITHUB_REF_NAME}' in CHANGELOG.md"; exit 1; }
+          test -s notes.md || { echo "No section '## ${TAG}' in CHANGELOG.md"; exit 1; }
           cat notes.md
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.TAG }}
+          target_commitish: ${{ github.sha }}
           files: streetview-house.js
           body_path: notes.md
